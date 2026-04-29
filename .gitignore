@@ -1,0 +1,59 @@
+# ===========================================================================
+# programizer — orchestration scaffolding repo.
+# Projects derived from this template commonly co-locate separate git
+# checkouts (app, infra, ...) inside this tree. Those are tracked in their
+# own histories; this repo only tracks the orchestration layer.
+# ===========================================================================
+
+# Per-user Claude Code settings (machine-local overrides)
+.claude/settings.local.json
+
+# Per-agent persistent memory — commit selectively; contents are
+# project-specific and often not worth tracking in the orchestration repo.
+# Uncomment if you want to track it:
+# .claude/agent-memory/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node
+node_modules/
+dist/
+build/
+.next/
+.nuxt/
+
+# Terraform
+.terraform/
+.terraform.lock.hcl
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan_*.txt
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+.idea/
+.vscode/
+
+# Secrets — belt-and-braces (.env* should never land in git)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials.json
+
+# Temporary sync staging from scripts/sync-from-upstream.sh
+/tmp_upstream_sync/

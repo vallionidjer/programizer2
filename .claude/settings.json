@@ -1,0 +1,201 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": ".claude/hooks/session-start-context.sh",
+            "timeout": 15,
+            "statusMessage": "Loading session context..."
+          },
+          {
+            "type": "command",
+            "command": ".claude/hooks/git-drift-detector.sh",
+            "timeout": 10,
+            "statusMessage": "Checking for git drift..."
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": ".claude/hooks/state-write-fence.sh",
+            "timeout": 5,
+            "statusMessage": "Checking state/ write fence..."
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": ".claude/hooks/bash-permission-gate.py",
+            "timeout": 5,
+            "statusMessage": "Classifying bash command..."
+          },
+          {
+            "type": "command",
+            "command": ".claude/hooks/cost-guard.sh",
+            "timeout": 5,
+            "statusMessage": "Checking cost-sensitive command..."
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": ".claude/hooks/subagent-stop-receipt.py",
+            "timeout": 15,
+            "statusMessage": "Generating work receipt..."
+          }
+        ]
+      }
+    ],
+    "PreCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": ".claude/hooks/precompact-gate.py",
+            "timeout": 10,
+            "statusMessage": "Checking Layer 2 is in sync with git..."
+          }
+        ]
+      }
+    ]
+  },
+  "permissions": {
+    "allow": [
+      "Bash(python3 -m pytest:*)",
+      "Bash(pytest:*)",
+      "Bash(git:*)",
+      "Bash(ls:*)",
+      "Bash(cd:*)",
+      "Bash(pwd)",
+      "Bash(cat:*)",
+      "Bash(head:*)",
+      "Bash(tail:*)",
+      "Bash(wc:*)",
+      "Bash(grep:*)",
+      "Bash(egrep:*)",
+      "Bash(fgrep:*)",
+      "Bash(rg:*)",
+      "Bash(find:*)",
+      "Bash(fd:*)",
+      "Bash(sort:*)",
+      "Bash(uniq:*)",
+      "Bash(tr:*)",
+      "Bash(cut:*)",
+      "Bash(paste:*)",
+      "Bash(column:*)",
+      "Bash(echo:*)",
+      "Bash(printf:*)",
+      "Bash(which:*)",
+      "Bash(type:*)",
+      "Bash(command:*)",
+      "Bash(whoami)",
+      "Bash(id:*)",
+      "Bash(uname:*)",
+      "Bash(hostname:*)",
+      "Bash(date:*)",
+      "Bash(env)",
+      "Bash(env:*)",
+      "Bash(printenv:*)",
+      "Bash(diff:*)",
+      "Bash(cmp:*)",
+      "Bash(file:*)",
+      "Bash(stat:*)",
+      "Bash(basename:*)",
+      "Bash(dirname:*)",
+      "Bash(realpath:*)",
+      "Bash(readlink:*)",
+      "Bash(du:*)",
+      "Bash(df:*)",
+      "Bash(ps:*)",
+      "Bash(top:*)",
+      "Bash(jq:*)",
+      "Bash(yq:*)",
+      "Bash(base64:*)",
+      "Bash(sha256sum:*)",
+      "Bash(sha1sum:*)",
+      "Bash(md5sum:*)",
+      "Bash(xargs:*)",
+      "Bash(tree:*)",
+      "Bash(sleep:*)",
+      "Bash(sed -n:*)",
+      "Bash(tar:*)",
+      "Bash(gzip:*)",
+      "Bash(gunzip:*)",
+      "Bash(zip:*)",
+      "Bash(unzip:*)",
+      "Bash(mkdir:*)",
+      "Bash(chmod +x:*)",
+      "Bash(chmod -x:*)",
+      "Bash(chmod 644:*)",
+      "Bash(chmod 755:*)",
+      "Bash(chmod 600:*)",
+      "Bash(chmod 700:*)",
+      "Bash(cp:*)",
+      "Bash(mv:*)",
+      "Bash(touch:*)",
+      "Bash(ln:*)",
+      "Bash(docker ps:*)",
+      "Bash(docker images:*)",
+      "Bash(docker logs:*)",
+      "Bash(docker inspect:*)",
+      "Bash(gh pr view:*)",
+      "Bash(gh pr list:*)",
+      "Bash(gh pr diff:*)",
+      "Bash(gh pr checks:*)",
+      "Bash(gh pr status:*)",
+      "Bash(gh issue view:*)",
+      "Bash(gh issue list:*)",
+      "Bash(gh run view:*)",
+      "Bash(gh run list:*)",
+      "Bash(gh workflow view:*)",
+      "Bash(gh workflow list:*)",
+      "Bash(gh repo view:*)",
+      "Bash(gh auth status:*)",
+      "Bash(gh api:*)",
+      "Bash(terraform plan:*)",
+      "Bash(terraform show:*)",
+      "Bash(terraform validate:*)",
+      "Bash(terraform version)",
+      "Bash(terraform version:*)",
+      "Bash(terraform fmt -check:*)",
+      "Bash(terraform output:*)",
+      "Bash(terraform state list:*)",
+      "Bash(terraform state show:*)",
+      "Bash(terraform providers:*)",
+      "Bash(terraform graph:*)",
+      "Bash(terraform workspace list:*)",
+      "Bash(terraform workspace show:*)"
+    ],
+    "deny": [
+      "Bash(sed -i:*)",
+      "Bash(sed --in-place:*)",
+      "Bash(chmod 777:*)",
+      "Bash(chmod 666:*)",
+      "Bash(chmod -R 777:*)",
+      "Bash(chmod -R 666:*)",
+      "Bash(git reset:*)",
+      "Bash(git rebase:*)",
+      "Bash(git push --force:*)",
+      "Bash(git push --force-with-lease:*)",
+      "Bash(git commit --amend:*)",
+      "Bash(git tag:*)",
+      "Bash(git merge:*)",
+      "Bash(gh repo create:*)",
+      "Bash(gh repo delete:*)"
+    ]
+  }
+}

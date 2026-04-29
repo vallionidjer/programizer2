@@ -1,0 +1,84 @@
+#!/bin/bash
+# EXAMPLE HOOK — NOT WIRED UP BY DEFAULT.
+#
+# Purpose: auto-convert external-source-of-truth documents (e.g. `.docx`)
+# to machine-readable markdown whenever the user edits the canonical copy.
+# Enables a "Layer 1 = external docs → auto-sync → what agents read" flow
+# where the operator maintains the canonical doc in their preferred tool
+# (Word, Google Docs export, etc.) and agents always read the latest
+# derived markdown without hand-copying.
+#
+# WHEN TO ENABLE
+# --------------
+# You have an external source of truth (regulatory text, product spec,
+# design document, book) that:
+#   - Lives as a `.docx` (or other format) in a known directory
+#   - Changes periodically via round-trips to another tool
+#   - Must be converted to markdown for agents to read reliably
+#
+# HOW TO ENABLE
+# -------------
+# 1. Rename to drop the `.example` suffix:
+#      mv .claude/hooks/_examples/sync-external-docs.sh.example \
+#         .claude/hooks/sync-external-docs.sh
+#      chmod +x .claude/hooks/sync-external-docs.sh
+#
+# 2. Write `scripts/sync_external_docs.py` (or your chosen converter) that
+#    reads every `.docx` in your source dir and writes a `.md` sibling.
+#
+# 3. Wire the hook in `.claude/settings.json` under `PostToolUse`:
+#      {
+#        "matcher": "Write|Edit",
+#        "hooks": [{
+#          "type": "command",
+#          "command": ".claude/hooks/sync-external-docs.sh",
+#          "timeout": 60
+#        }]
+#      }
+#
+# 4. Adjust the `EXTERNAL_DOC_DIR` and file-extension glob below to match
+#    your project layout, and update `CONVERTER_SCRIPT`.
+#
+# The hook is non-blocking — it exits 0 regardless of sync outcome so the
+# user's workflow is never interrupted. Sync failures log to stderr.
+
+set -euo pipefail
+
+# --- CONFIG (edit these) ---
+EXTERNAL_DOC_DIR="external-docs"         # Directory containing source docs
+EXTENSION="docx"                         # File extension to watch for
+CONVERTER_SCRIPT="scripts/sync_external_docs.py"
+# ---------------------------
+
+INPUT=$(cat)
+
+FILE_PATH=$(echo "$INPUT" | jq -r '.tool_input.file_path // empty')
+
+# Only fire for matching files inside the configured directory
+case "$FILE_PATH" in
+  *"${EXTERNAL_DOC_DIR}/"*"."${EXTENSION})
+    ;;
+  *)
+    exit 0
+    ;;
+esac
+
+CWD=$(echo "$INPUT" | jq -r '.cwd // empty')
+if [[ -z "$CWD" || ! -f "$CWD/$CONVERTER_SCRIPT" ]]; then
+  echo "sync-external-docs hook: $CONVERTER_SCRIPT missing, cannot sync" >&2
+  exit 0
+fi
+
+if OUTPUT=$(python3 "$CWD/$CONVERTER_SCRIPT" 2>&1); then
+  jq -n --arg msg "External-doc sync completed after $(basename "$FILE_PATH") edit. ${OUTPUT}" '{
+    "hookSpecificOutput": {
+      "hookEventName": "PostToolUse",
+      "additionalContext": $msg
+    }
+  }'
+else
+  echo "External-doc sync FAILED after edit of $FILE_PATH. Run manually: python3 $CONVERTER_SCRIPT" >&2
+  echo "sync output: $OUTPUT" >&2
+fi
+
+exit 0
